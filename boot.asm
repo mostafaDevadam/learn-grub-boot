@@ -13,6 +13,10 @@ section .text
 global _start
 extern kernel_main                      ; This is our C function
 
+
+
+
+
 _start:
     mov esp, stack_top                  ; Set up the stack pointer register
     call kernel_main                    ; Jump to our C code
@@ -27,3 +31,20 @@ align 16
 stack_bottom:
     resb 16384                          ; Reserve 16 Kilobytes for the stack
 stack_top:
+
+
+
+global gdt_flush
+gdt_flush:
+    mov eax, [esp + 4]  ; Get the pointer to the GDT structure from the C argument
+    lgdt [eax]          ; Load the new GDT into the CPU hardware register
+
+    mov ax, 0x10        ; 0x10 is the Data Segment Offset in our GDT
+    mov ds, ax          ; Reload all data segment registers
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+    jmp 0x08:.flush     ; 0x08 is the Code Segment Offset. Far jump flushes CPU cache!
+.flush:
+    ret
